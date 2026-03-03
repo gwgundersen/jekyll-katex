@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'jekyll-katex/configuration'
-require 'jekyll-katex/katex_js'
 
 module Jekyll
   module Tags
@@ -16,7 +15,6 @@ module Jekyll
     #   {% endkatexmm %}
     class KatexMathMode < Liquid::Block
       LOG_TOPIC = 'KatexMathMode:'
-      KATEX ||= Jekyll::Katex::KATEX_JS
       LATEX_TOKEN_PATTERN = /(?<!\\)([$]{2}|[$]{1})(.+?)(?<!\\)\1/m.freeze
 
       def initialize(tag_name, markup, tokens)
@@ -33,7 +31,7 @@ module Jekyll
           display_mode = match.to_s.start_with? '$$'
           rendering_options = display_mode ? @display_mode_rendering : @inline_mode_rendering
           Jekyll.logger.debug LOG_TOPIC, "Rendering matched block - #{match}"
-          KATEX.call('katex.renderToString', Regexp.last_match(2), rendering_options)
+          Jekyll::Katex::Cache.render(Regexp.last_match(2), rendering_options)
         end
         # KaTeX should fix escaped `$` within fenced blocks, this addresses instances outside of math mode
         rendered_str.to_s.gsub(/\\[$]/, '$').to_s
